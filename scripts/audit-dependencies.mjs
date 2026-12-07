@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { acceptsLowSeverityAuditExit, isCompleteAuditReport } from './audit-report-policy.mjs';
+import { acceptsLowSeverityAuditExit, isCompleteAuditReport, summarizeAuditReport } from './audit-report-policy.mjs';
 
 const exceptionFile = new URL('../security/dependency-audit-exceptions.json', import.meta.url);
 const { exceptions } = JSON.parse(readFileSync(exceptionFile, 'utf8'));
@@ -27,7 +27,10 @@ try {
 
 if (!isCompleteAuditReport(report)) {
   console.error('pnpm audit returned an incomplete or inconsistent advisory map/metadata. Failing closed.');
-  console.error(JSON.stringify(report?.error ?? report?.metadata ?? report));
+  const counts = summarizeAuditReport(report);
+  // Emit only bounded severity counts. Malformed registry payloads may contain
+  // arbitrary data and should not be copied wholesale into public CI logs.
+  console.error(JSON.stringify(counts ?? { diagnostic: 'invalid-audit-report-shape' }));
   process.exit(1);
 }
 

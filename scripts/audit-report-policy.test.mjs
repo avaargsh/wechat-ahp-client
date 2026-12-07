@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acceptsLowSeverityAuditExit, isCompleteAuditReport } from './audit-report-policy.mjs';
+import { acceptsLowSeverityAuditExit, isCompleteAuditReport, summarizeAuditReport } from './audit-report-policy.mjs';
 
 function report(counts = { info: 0, low: 4, moderate: 17, high: 0, critical: 0 }) {
   const advisories = {};
@@ -52,4 +52,18 @@ test('all audit exits require a complete, consistent advisory report', () => {
   assert.equal(isCompleteAuditReport({ ...healthy, advisories: { advisory: { severity: 'unknown' } } }), false);
   assert.equal(isCompleteAuditReport({ ...healthy, advisories: [] }), false);
   assert.equal(isCompleteAuditReport(null), false);
+});
+
+test('diagnostics distinguish registry totals from unique advisories without accepting either mismatch', () => {
+  const raw = report({ info: 0, low: 1, moderate: 1, high: 0, critical: 0 });
+  raw.advisories['local-test-1'].findings = [{ version: '7.2.3' }, { version: '10.5.0' }];
+  raw.metadata.vulnerabilities.moderate = 2;
+  assert.deepEqual(summarizeAuditReport(raw), {
+    declared: { info: 0, low: 1, moderate: 2, high: 0, critical: 0 },
+    observed: { info: 0, low: 1, moderate: 1, high: 0, critical: 0 },
+  });
+  assert.equal(isCompleteAuditReport(raw), false);
+  assert.equal(acceptsLowSeverityAuditExit(attempt(), raw), false);
+  raw.metadata.vulnerabilities.moderate = -1;
+  assert.equal(summarizeAuditReport(raw), null);
 });
