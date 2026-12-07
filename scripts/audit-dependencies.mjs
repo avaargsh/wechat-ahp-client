@@ -1,15 +1,56 @@
-import { readFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { acceptsLowSeverityAuditExit, isCompleteAuditReport, summarizeAuditReport } from './audit-report-policy.mjs';
 
 const exceptionFile = new URL('../security/dependency-audit-exceptions.json', import.meta.url);
 const { exceptions } = JSON.parse(readFileSync(exceptionFile, 'utf8'));
 const exceptionByAdvisory = new Map(exceptions.map((exception) => [exception.advisory, exception]));
 const today = new Date().toISOString().slice(0, 10);
-const audit = spawnSync('pnpm', ['audit', '--audit-level', 'high', '--json'], {
-  encoding: 'utf8',
-  maxBuffer: 16 * 1024 * 1024,
-});
+// Keep the installer and lockfile at pnpm 10. The audit-only client uses the
+// registry Bulk API so two affected versions do not inflate the advisory count.
+const clientVersion = '11.25.0';
+const clientIntegrity = 'XN6SW08HX3Jetx+64YpC/+eEUkeJ8ZthxzHLhyHsKKruFg4BqNWvT+2ypCzb8wDv4j2zVrDUoXtNY+EfirfJVg==';
+const registry = 'https://registry.npmjs.org';
+
+function auditLockedGraph() {
+  const temp = mkdtempSync(join(tmpdir(), 'wechat-dependency-audit-'));
+  try {
+    const tarball = join(temp, 'pnpm.tgz');
+    execFileSync('curl', [
+      '--fail', '--silent', '--show-error', '--proto', '=https',
+      '--max-time', '45', '--retry', '2',
+      '--output', tarball, `${registry}/pnpm/-/pnpm-${clientVersion}.tgz`,
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    const digest = createHash('sha512').update(readFileSync(tarball)).digest('base64');
+    if (digest !== clientIntegrity) throw new Error('Audit client digest mismatch');
+    execFileSync('tar', ['-xzf', tarball, '-C', temp], { stdio: ['ignore', 'ignore', 'pipe'] });
+
+    // pnpm audit reads the graph directly from the lockfile. A lockfile-only
+    // directory prevents the audit client interpreting pnpm 10 workspace settings.
+    const graph = join(temp, 'locked-graph');
+    mkdirSync(graph);
+    copyFileSync(new URL('../pnpm-lock.yaml', import.meta.url), join(graph, 'pnpm-lock.yaml'));
+    console.log(`Checking locked graph with pnpm audit ${clientVersion}`);
+    // Do not ask the client to pre-filter severity: the policy below must see
+    // all advisory details to validate the report's counts before applying High.
+    return spawnSync(process.execPath, [
+      join(temp, 'package', 'bin', 'pnpm.mjs'), 'audit', '--json', `--registry=${registry}`,
+    ], { cwd: graph, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 120_000 });
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+let audit;
+try {
+  audit = auditLockedGraph();
+} catch (error) {
+  console.error(`Unable to prepare pinned audit client: ${error.code ?? error.message}`);
+  process.exit(1);
+}
 
 if (audit.error) {
   console.error(`Unable to run pnpm audit: ${audit.error.message}`);
