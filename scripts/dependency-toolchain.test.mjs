@@ -7,10 +7,10 @@ import test from 'node:test';
 // existing Mini Program must still compile; its Taro CLI imports a local
 // no-network replacement instead of the vulnerable download/git-clone chain.
 test('Taro build dependency graph pins a local no-network template stub', () => {
-  const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const workspace = readFileSync(new URL('../pnpm-workspace.yaml', import.meta.url), 'utf8');
   const app = JSON.parse(readFileSync(new URL('../apps/miniprogram/package.json', import.meta.url), 'utf8'));
-  assert.equal(pkg.pnpm?.overrides?.['@tarojs/cli@4.3.3>download-git-repo'],
-    'link:./packages/taro-template-download-blocked',
+  assert.match(workspace,
+    /^  "@tarojs\/cli@4\.3\.3>download-git-repo": "link:\.\/packages\/taro-template-download-blocked"$/m,
     'Taro CLI must use a scoped local no-network replacement');
   assert.equal(app.devDependencies['@tarojs/cli'], '4.3.3',
     'different CLI versions require separate dependency review');

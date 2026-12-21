@@ -2,7 +2,7 @@
   "name": "wechat-ahp-client",
   "private": true,
   "version": "0.0.0",
-  "packageManager": "pnpm@10.17.1",
+  "packageManager": "pnpm@11.25.0",
   "scripts": {
     "build": "pnpm --filter @wechat-ahp/protocol build && pnpm --filter @wechat-ahp/relay build && pnpm --filter wechat-ahp-vscode-connector build && pnpm --filter @wechat-ahp/miniprogram build",
     "typecheck": "pnpm --filter @wechat-ahp/protocol build && pnpm --filter @wechat-ahp/relay typecheck && pnpm --filter wechat-ahp-vscode-connector typecheck && pnpm --filter @wechat-ahp/miniprogram typecheck",
@@ -14,24 +14,5 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2"
-  },
-  "pnpm": {
-    "overrides": {
-      "swiper": "12.1.2",
-      "adm-zip": "0.6.1",
-      "serialize-javascript": "7.0.3",
-      "glob@>=10.2.0 <10.5.0": "10.5.0",
-      "postcss": "8.5.18",
-      "webpack-dev-middleware": "7.4.6",
-      "html-minifier": "npm:html-minifier-terser@7.2.0",
-      "http-cache-semantics": "4.3.0",
-      "decompress": "npm:@codler/decompress@1.1.0",
-      "body-parser": "1.20.9",
-      "got@8>cacheable-request": "6.1.0",
-      "follow-redirects": "1.16.2",
-      "joi@17": "17.13.9",
-      "node-forge": "1.4.1",
-      "@tarojs/cli@4.3.3>download-git-repo": "link:./packages/taro-template-download-blocked"
-    }
   }
 }

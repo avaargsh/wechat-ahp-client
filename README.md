@@ -51,7 +51,7 @@ The committed synthetic fixture should report `contractVerified: true` and `live
 
 ## Local development
 
-Use the workspace's pinned pnpm 10.17.1 (check with `pnpm --version`) and the Node.js 22 line used by CI. From a fresh checkout, keep the lockfile unchanged:
+Use Node.js from `.node-version` and the pnpm version pinned by `packageManager`. Local builds, tests, dependency audits, and CI use the same versions. From a fresh checkout, keep the lockfile unchanged:
 
 ```bash
 pnpm install --frozen-lockfile
