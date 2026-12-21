@@ -19,8 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with:
-          version: 10.17.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
@@ -47,8 +45,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           echo "verified_source_sha=$EXPECTED_SOURCE_SHA"
       - uses: pnpm/action-setup@v6
-        with:
-          version: 10.17.1
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version

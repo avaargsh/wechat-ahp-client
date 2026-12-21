@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - "**/package.json"
+      - "pnpm-workspace.yaml"
+      - ".node-version"
       - "**/pnpm-lock.yaml"
       - "pnpm-lock.yaml"
       - ".github/dependabot.yml"
@@ -35,8 +37,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with:
-          version: "10.17.1"
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
@@ -53,8 +53,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
-        with:
-          version: "10.17.1"
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
@@ -81,8 +79,6 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
           echo "security_source_sha=$EXPECTED_SOURCE_SHA"
       - uses: pnpm/action-setup@v6
-        with:
-          version: '10.17.1'
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version

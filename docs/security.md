@@ -110,8 +110,12 @@ without an independent security design and tests. Real Taro compilation must
 still pass frozen-install/typecheck/test/build CI.
 
 The full and production `pnpm audit` gates remain enabled and fail closed.
+The full gate requests Low-and-up advisory details before applying its
+High/Critical threshold. A mismatch between details and severity totals fails
+even if both High and Critical are zero. Unapproved dependency install scripts
+remain blocked; the current build scripts listed in `allowBuilds` are denied.
 The old expired GHSA-8jmw-wjr8-2x66 exception was **removed**, not extended.
 Any audit tooling error is a RED gate, not a reason to assume there are no
-high-severity advisories. The root overrides for follow-redirects, Joi,
+high-severity advisories. The workspace overrides for follow-redirects, Joi,
 node-forge, etc. remain unchanged. This is not proof of production WeChat-device
 acceptance, independent review, or permission to merge protected effects.
