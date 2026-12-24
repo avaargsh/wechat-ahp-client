@@ -13,7 +13,7 @@
     "test:connector-approval-sync": "node --experimental-strip-types --test extensions/vscode-connector/tests/pending-attention.test.ts"
   },
   "devDependencies": {
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "pnpm": {
     "overrides": {
